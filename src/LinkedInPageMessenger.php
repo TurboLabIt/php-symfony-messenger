@@ -180,38 +180,90 @@ class LinkedInPageMessenger extends BaseMessenger
     }
 
 
+    /**
+     * A link post: since 2024 LinkedIn shows the card of an organic (unpaid) post with a link as a small thumbnail
+     * beside the title, whatever the image; only Sponsored Content keeps the large card
+     * (https://www.linkedin.com/help/lms/answer/a1689427). For a large image, see sendUrlWithAttachedImage()
+     */
     public function sendUrl(string $title, string $url, ?string $imageUrl = null) : ?string
     {
         if( !$this->isEnabled('LinkedIn') ) {
             return 'linkedin-messenger-is-disable';
         }
 
-        $title = $this->messageEncoder($title);
-        $isProd = $this->parameters->get("kernel.environment") == "prod";
+        $oArticle = (object)[
+            "source"    => $url,
+            "thumbnail" => empty($imageUrl) ? null : $this->uploadImage($imageUrl),
+            "title"     => $this->messageEncoder($title)
+        ];
+
+        if( empty($oArticle->thumbnail) ) {
+            unset($oArticle->thumbnail);
+        }
 
         // https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?tabs=http#article-post-creation-sample-request
-        $oMessage = (object)[
+        $oMessage = $this->buildPost($this->getEnvTag(), (object)["article" => $oArticle]);
+        $oMessage->contentLandingPage = $url;
+
+        return $this->createPost($oMessage);
+    }
+
+
+    /**
+     * An image post: the image full width, with the title and the link in the text. A click on the image opens
+     * LinkedIn's image viewer: only the link in the text leads to the page
+     */
+    public function sendUrlWithAttachedImage(string $title, string $url, string $imageUrl) : ?string
+    {
+        if( !$this->isEnabled('LinkedIn') ) {
+            return 'linkedin-messenger-is-disable';
+        }
+
+        $title = $this->messageEncoder($title);
+
+        // https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api#create-image-content
+        // the link right below the title: LinkedIn folds a long text after its first lines ("…more")
+        $oMessage =
+            $this->buildPost($this->getEnvTag() . $title . "\n" . $url, (object)[
+                "media" => (object)[
+                    "id"        => $this->uploadImage($imageUrl),
+                    "altText"   => $title
+                ]
+            ]);
+
+        return $this->createPost($oMessage);
+    }
+
+
+    /**
+     * The Posts API reads the commentary as "little" text, where these characters are markup unless escaped with a
+     * backslash, used as markup or not: the "[DEV]" tag, the parentheses of a title, an underscore in a URL
+     * 📚 https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format
+     */
+    public static function escapeLittleText(string $text) : string { return addcslashes($text, '\\|{}@[]()<>#*_~'); }
+
+
+    // https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api
+    protected function buildPost(string $plainText, object $content) : object
+    {
+        $isProd = $this->isProd();
+
+        return (object)[
             "author"            => "urn:li:organization:" . $this->arrConfig['LinkedIn']['organizationId'],
-            "commentary"        => $this->getEnvTag(),
+            "commentary"        => static::escapeLittleText($plainText),
+            // outside production: visible to logged-in members only, and in nobody's feed
             "visibility"        => $isProd ? "PUBLIC" : "LOGGED_IN",
             "distribution"      => (object)[
                 "feedDistribution"  => $isProd ? "MAIN_FEED" : "NONE",
             ],
-            "content"           => (object)[
-                "article"   => (object)[
-                    "source"    => $url,
-                    "thumbnail" => empty($imageUrl) ? null : $this->uploadImage($imageUrl),
-                    "title"     => $title
-                ]
-            ],
-            "contentLandingPage"=> $url,
+            "content"           => $content,
             "lifecycleState"    => "PUBLISHED"
         ];
+    }
 
-        if( empty($oMessage->content->article->thumbnail) ) {
-            unset($oMessage->content->article->thumbnail);
-        }
 
+    protected function createPost(object $oMessage) : ?string
+    {
         $this->lastResponse =
             $this->httpClient->request('POST', 'https://api.linkedin.com/rest/posts', [
                 "headers"   => $this->getRequestHeader(),

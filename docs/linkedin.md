@@ -63,7 +63,21 @@ The auth file will be saved into `var/messenger/linkedin_token_response.json`. *
 You can now share a URL on the page with
 
 ````php
-$messenger->sendUrl('https://turbolab.it')`
+$messenger->sendUrl('My title', 'https://turbolab.it', 'https://turbolab.it/image.png');
 ````
+
+Since 2024, LinkedIn shows the card of an organic (unpaid) post with a link as a **small thumbnail beside the title**, whatever the image: only Sponsored Content keeps the large card ([LinkedIn Help](https://www.linkedin.com/help/lms/answer/a1689427)).
+
+To show the image full width, post the image instead, with the title and the URL in the text:
+
+````php
+$messenger->sendUrlWithAttachedImage('My title', 'https://turbolab.it', 'https://turbolab.it/image.png');
+````
+
+A click on the image opens LinkedIn's image viewer: only the URL in the text leads to the page.
+
+The text of a post is LinkedIn's ["little" text](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format): both methods escape its reserved characters (`| { } @ [ ] ( ) < > # \ * _ ~`), so pass plain text.
+
+Outside `prod`, posts are visible to logged-in members only (`LOGGED_IN`) and go to nobody's feed (`feedDistribution: NONE`).
 
 👉 [Check the example here](https://github.com/TurboLabIt/TurboLab.it/blob/main/src/Command/ShareOnSocialCommand.php)
