@@ -19,6 +19,10 @@ class FacebookPageMessenger extends BaseMessenger
 
     public function sendMessage(?string $message, array $arrParams = []) : string
     {
+        if( !$this->isEnabled('Facebook') ) {
+            return 'facebook-messenger-is-disable';
+        }
+
         $endpoint   = str_replace('##PAGE-ID##', $this->arrConfig["Facebook"]["page"]["id"], static::ENDPOINT);
         $arrParams  = array_merge([
             "message"       => $message,
@@ -53,10 +57,6 @@ class FacebookPageMessenger extends BaseMessenger
 
     protected function apiCall(string $endPoint, array $arrParam, string $method = Request::METHOD_POST, array $arrHeaders = []) : stdClass
     {
-        if( !$this->isEnabled('Facebook') ) {
-            return (object)["enabled" => false];
-        }
-
         $this->lastResponse = $this->httpClient->request($method, $endPoint, [
             "headers" => array_merge([
                 "Content-Type" => "application/json"
