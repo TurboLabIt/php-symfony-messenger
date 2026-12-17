@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
 class FacebookPageMessenger extends BaseMessenger
 {
     const SERVICE_NAME  = self::SERVICE_FACEBOOK;
-    const ENDPOINT      = 'https://graph.facebook.com/v20.0/##PAGE-ID##/feed';
+    // 📚 https://developers.facebook.com/documentation/development/graph-api/changelog
+    const API_VERSION   = 'v27.0';
+    const ENDPOINT      = 'https://graph.facebook.com/' . self::API_VERSION . '/##PAGE-ID##/feed';
     const WEBURL        = 'https://www.facebook.com/##PAGE-ID##/posts/';
 
 

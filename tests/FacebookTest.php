@@ -2,32 +2,32 @@
 namespace TurboLabIt\MessengersBundle\Tests;
 
 use PHPUnit\Framework\Attributes\Depends;
-use TurboLabIt\MessengersBundle\FacebookMessenger;
+use TurboLabIt\MessengersBundle\FacebookPageMessenger;
 
 
 class FacebookTest extends BaseT
 {
-    const TESTED_SERVICE_FQN    = 'TurboLabIt\MessengersBundle\FacebookMessenger';
+    const TESTED_SERVICE_FQN    = 'TurboLabIt\MessengersBundle\FacebookPageMessenger';
     const SAMPLE_POST_ID        = '101440452292345_439921855229876';
 
-    public function testInstance() : FacebookMessenger { return $this->getInstance(); }
+    public function testInstance() : FacebookPageMessenger { return $this->getInstance(); }
 
 
     #[Depends('testInstance')]
-    public function testPageUrl(FacebookMessenger $messenger)
+    public function testPageUrl(FacebookPageMessenger $messenger)
     {
         $pageUrl = $messenger->getPageUrl();
-        $this->assertNotEquals(FacebookMessenger::WEBURL, $pageUrl);
+        $this->assertNotEquals(FacebookPageMessenger::WEBURL, $pageUrl);
     }
 
 
     #[Depends('testInstance')]
-    public function testSendMessageToPage(FacebookMessenger $messenger)
+    public function testSendMessageToPage(FacebookPageMessenger $messenger)
     {
         $messageText = '📚 Come installare Symfony su Windows: la video-Guida Definitiva';
         //$messageHtml = '<b><a href="https://turbolab.it/2561">' . $messageText . '</a></b>';
 
-        $newPostId = $messenger->sendMessageToPage($messageText);
+        $newPostId = $messenger->sendMessage($messageText);
 
         $this->assertIsString($newPostId);
         $this->assertGreaterThanOrEqual( mb_strlen(static::SAMPLE_POST_ID), mb_strlen($newPostId));
@@ -37,9 +37,9 @@ class FacebookTest extends BaseT
 
 
     #[Depends('testInstance')]
-    public function testSendUrlToPage(FacebookMessenger $messenger)
+    public function testSendUrlToPage(FacebookPageMessenger $messenger)
     {
-        $newPostId = $messenger->sendUrlToPage('https://turbolab.it/2561');
+        $newPostId = $messenger->sendUrl('https://turbolab.it/2561');
 
         $this->assertIsString($newPostId);
         $this->assertGreaterThanOrEqual( mb_strlen(static::SAMPLE_POST_ID), mb_strlen($newPostId));
