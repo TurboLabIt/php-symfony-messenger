@@ -132,7 +132,12 @@ class TelegramMessenger extends BaseMessenger
     protected function apiCall(string $endPoint, array $arrParam, string $method = Request::METHOD_POST, array $arrHeaders = []) : stdClass
     {
         if( !$this->isEnabled('Telegram') ) {
-            return (object)["enabled" => false];
+
+            // with the same shape as Telegram's own replies: buildNewMessageUrl() reads the message ID from here
+            return (object)[
+                "enabled"   => false,
+                "result"    => (object)["message_id" => 'telegram-messenger-is-disable']
+            ];
         }
 
         $this->lastResponse = $this->httpClient->request($method, $endPoint, [
