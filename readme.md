@@ -15,6 +15,7 @@ symfony composer require turbolabit/php-symfony-messenger:dev-main
 - [Telegram](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/docs/telegram.md)
 - [Facebook](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/docs/facebook.md)
 - [Twitter](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/docs/twitter.md)
+- [LinkedIn](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/docs/linkedin.md)
 
 
 ## 🔔 Get a notification on Command errors

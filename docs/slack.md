@@ -16,7 +16,7 @@ Grant the following permissions:
 
 - `chat:write`
 - `chat:write.public`
-- `chat:write:customize`
+- `chat:write.customize`
 
 
 ## 🚦 3. Install the Slack App to the Workspace
@@ -48,7 +48,7 @@ You can also get the token from `OAuth & Permissions` on the left (section `OAut
 You can now send a message with
 
 ````php
-$messenger->sendMessageToChannel($messageText)`
+$messenger->sendMessageToChannel($messageText);
 ````
 
 👉 [Check the example here](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/tests/SlackTest.php)

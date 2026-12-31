@@ -11,7 +11,7 @@
 ## 📺 2. Get the handle of the channel you want to send messages to
 
 1. Open the profile of the channel you want to send messages to
-2. Check the `https://t.me/xxx` link: the handle (channel ID) you want is the `xxx` part
+2. Check the `https://t.me/xxx` link: the handle (channel ID) you want is the `xxx` part, with an `@` before it: `@xxx`
 
 
 ## 🌳 3. Setup the .env
@@ -20,12 +20,12 @@
 2. assign the token and channel ID values to the variables
 
 
-## 📨 6. Send messages
+## 📨 4. Send messages
 
 You can now send a message with
 
 ````php
-$messenger->sendMessageToChannel($messageText)`
+$messenger->sendMessageToChannel($messageText);
 ````
 
 👉 [Check the example here](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/tests/TelegramTest.php)

@@ -2,7 +2,6 @@
 namespace TurboLabIt\MessengersBundle;
 
 use Abraham\TwitterOAuth\TwitterOAuth;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 
 /**
@@ -15,6 +14,7 @@ class TwitterMessenger extends BaseMessenger
     protected TwitterOAuth $twitterOAuth;
 
 
+    #[\Override]
     protected function init(): void
     {
         $oConfig = (object)$this->arrConfig["Twitter"];
@@ -43,7 +43,8 @@ class TwitterMessenger extends BaseMessenger
         $httpStatus = $this->twitterOAuth->getLastHttpCode();
 
         if( $httpStatus < 200 || $httpStatus > 299 ) {
-            throw new TwitterException($oJson->title . ": " . $oJson->detail);
+            // not every error has them: a proxy's 503 isn't even JSON
+            throw new TwitterException( ($oJson->title ?? "HTTP $httpStatus") . ": " . ($oJson->detail ?? '<no detail>') );
         }
 
         $tweetId = $oJson->data->id ?? null;

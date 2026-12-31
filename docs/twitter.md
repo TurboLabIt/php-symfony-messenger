@@ -28,7 +28,7 @@ Now copy [the variables](https://github.com/TurboLabIt/php-symfony-messenger/blo
 You can now post a message on the page with
 
 ````php
-$messenger->sendMessage($messageText)`
+$messenger->sendMessage($messageText);
 ````
 
 👉 [Check the example here](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/tests/TwitterTest.php)

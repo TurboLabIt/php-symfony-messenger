@@ -10,6 +10,7 @@ class LinkedInException extends BaseException
     }
 
 
+    #[\Override]
     public function setResponse(?string $response) : static
     {
         parent::setResponse($response);

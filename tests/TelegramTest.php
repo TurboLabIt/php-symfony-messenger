@@ -16,8 +16,7 @@ class TelegramTest extends BaseT
     public function testChannelUrl(TelegramMessenger $messenger)
     {
         $channelUrl = $messenger->getChannelUrl();
-        $this->assertStringStartsWith(TelegramMessenger::WEBURL, $channelUrl);
-        $this->assertNotEquals(TelegramMessenger::WEBURL, $channelUrl);
+        $this->assertMatchesRegularExpression('~^https://t\.me/s/\w+$~', $channelUrl);
     }
 
 

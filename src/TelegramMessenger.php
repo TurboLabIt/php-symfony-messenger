@@ -81,6 +81,7 @@ class TelegramMessenger extends BaseMessenger
     }
 
 
+    #[\Override]
     protected function messageEncoder(string $message) : string
     {
         /**
@@ -119,7 +120,7 @@ class TelegramMessenger extends BaseMessenger
 
     public function getChannelUrl() : string
     {
-        return static::WEBURL . '/s/' . trim($this->arrConfig["Telegram"]["channelId"], '@');
+        return static::WEBURL . 's/' . trim($this->arrConfig["Telegram"]["channelId"], '@');
     }
 
 
