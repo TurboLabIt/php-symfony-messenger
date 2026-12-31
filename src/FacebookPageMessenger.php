@@ -14,6 +14,7 @@ class FacebookPageMessenger extends BaseMessenger
     // 📚 https://developers.facebook.com/documentation/development/graph-api/changelog
     const API_VERSION   = 'v27.0';
     const ENDPOINT      = 'https://graph.facebook.com/' . self::API_VERSION . '/##PAGE-ID##/feed';
+    const ENDPOINT_PHOTOS = 'https://graph.facebook.com/' . self::API_VERSION . '/##PAGE-ID##/photos';
     const WEBURL        = 'https://www.facebook.com/##PAGE-ID##/posts/';
 
 
@@ -45,6 +46,36 @@ class FacebookPageMessenger extends BaseMessenger
             $this->sendMessage(null, array_merge([
                 "link" => $url
             ], $arrParams));
+    }
+
+
+    /**
+     * A photo post: the image full width, with a text. A link in the text is clickable, but it gets no preview card: a
+     * click on the image opens Facebook's viewer. Facebook downloads the image from its address, which must be public:
+     * 4 MB at most, and a PNG over 1 MB may come out pixelated
+     * 📚 https://developers.facebook.com/docs/graph-api/reference/page/photos/
+     */
+    public function sendImage(string $imageUrl, ?string $caption = null, array $arrParams = []) : string
+    {
+        if( !$this->isEnabled('Facebook') ) {
+            return 'facebook-messenger-is-disable';
+        }
+
+        $endpoint   = str_replace('##PAGE-ID##', $this->arrConfig["Facebook"]["page"]["id"], static::ENDPOINT_PHOTOS);
+        $arrParams  = array_merge([
+            "url"           => $imageUrl,
+            "caption"       => $caption,
+            "access_token"  => $this->arrConfig["Facebook"]["page"]["token"]
+        ], $arrParams);
+
+        $result = $this->apiCall($endpoint, $arrParams);
+
+        // "id" is the photo, "post_id" the post that shows it
+        if( empty($result->post_id) ) {
+            throw new FacebookException("No valid postId returned by the Facebook endpoint");
+        }
+
+        return $result->post_id;
     }
 
 

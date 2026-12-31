@@ -63,6 +63,14 @@ Or share a URL:
 $messenger->sendUrl('https://turbolab.it');
 ````
 
+Or post an image, full width, with a text:
+
+````php
+$messenger->sendImage('https://turbolab.it/image.png', "My title\nhttps://turbolab.it");
+````
+
+A URL in the text is clickable, but there is no preview card: a click on the image opens Facebook's viewer. Facebook downloads the image from its address, so it must be public. [4 MB at most, and a PNG over 1 MB may come out pixelated](https://developers.facebook.com/docs/graph-api/reference/page/photos/).
+
 👉 [Check the example here](https://github.com/TurboLabIt/php-symfony-messenger/blob/main/tests/FacebookTest.php)
 
 
@@ -72,5 +80,5 @@ The messenger uses the version set in [FacebookPageMessenger::API_VERSION](https
 
 When a version is about to expire, Meta sends an "Upgrade Reminder" e-mail. The calls don't stop on that day: Facebook runs them as the oldest version still available, so only a change to the endpoint could break them. To upgrade:
 
-1. check the [changelogs](https://developers.facebook.com/documentation/development/graph-api/changelog) of the newer versions for changes to `POST /{page-id}/feed`, the only endpoint used here
+1. check the [changelogs](https://developers.facebook.com/documentation/development/graph-api/changelog) of the newer versions for changes to `POST /{page-id}/feed` and `POST /{page-id}/photos`, the only endpoints used here
 2. update the constant, and the version in the cURL request above

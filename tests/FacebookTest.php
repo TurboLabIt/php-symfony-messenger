@@ -46,6 +46,16 @@ class FacebookTest extends BaseT
     }
 
 
+    #[Depends('testInstance')]
+    public function testSendImageToPage(FacebookPageMessenger $messenger)
+    {
+        $newPostId = $messenger->sendImage('https://turbolab.it/images/logo/turbolab.it.png', "TurboLab.it\nhttps://turbolab.it");
+
+        $this->assertIsString($newPostId);
+        $this->assertGreaterThanOrEqual( mb_strlen(static::SAMPLE_POST_ID), mb_strlen($newPostId));
+    }
+
+
     #[Depends('testSendMessageToPage')]
     public function testMessageUrl(string|int $newPostId)
     {
